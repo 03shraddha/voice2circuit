@@ -1,19 +1,26 @@
-# voice2circuit
+<h1 align="center">🎙️ voice2circuit</h1>
 
-Speak a circuit description → instant schematic diagram.
+<p align="center"><b>Speak a circuit description → instant schematic diagram.</b></p>
+
+<p align="center"><img src="assets/readme/hero.png" width="900" alt="The voice2circuit workbench, waiting for a circuit description"></p>
+
+<p align="center"><a href="https://github.com/03shraddha/voice2circuit"><img alt="GitHub stars" src="https://img.shields.io/github/stars/03shraddha/voice2circuit?logo=github&label=stars"></a> <a href="https://platform.openai.com"><img alt="works with OpenAI" src="https://img.shields.io/badge/works_with-OpenAI-1e1b4b"></a></p>
+
+## Features
+
+voice2circuit renders a clean schematic in seconds, live in the browser.
+
+<p align="center">⚡<br><b>Schematic in seconds</b><br>Say the circuit, and the diagram appears while you talk.</p>
+
+<p align="center">🗣️<br><b>Speak it naturally</b><br>"Connect a 10k resistor from VCC to the base of an NPN transistor, emitter goes to ground through a 1k resistor, collector drives an LED"</p>
+
+<p align="center">✏️<br><b>Edit by talking</b><br>"Add a 100nF bypass cap from VCC to ground", or "Change R1 to 47k", and the drawing updates in place.</p>
+
+<p align="center">💾<br><b>Keep the result</b><br>Export the schematic when it looks right.</p>
+
+## How it is built
 
 Uses the **GPT-4o Realtime API** for voice understanding and tool calling, and **Schemdraw** (Python) to render IEEE-style schematics as SVG.
-
-```
-"Connect a 10k resistor from VCC to the base of an NPN transistor,
- emitter goes to ground through a 1k resistor, collector drives an LED"
-```
-
-→ renders a clean schematic in seconds, live in the browser.
-
----
-
-## How it works
 
 ```
 Browser mic → PCM16 → WebSocket
@@ -24,54 +31,11 @@ Browser mic → PCM16 → WebSocket
   → WebSocket → browser renders diagram
 ```
 
-GPT-4o Realtime handles both transcription and circuit understanding in one WebSocket session — no separate transcription step. Server VAD detects end of speech automatically.
+GPT-4o Realtime handles both transcription and circuit understanding in one WebSocket session, with no separate transcription step. Server VAD detects end of speech automatically.
 
 Two tools keep the LLM output surface minimal:
-- **`circuit_overwrite`** — full new schematic (new circuit or redesign)
-- **`circuit_modify`** — targeted changes (add component, change value, remove branch)
-
----
-
-## Prerequisites
-
-- **Node.js** ≥ 18
-- **Python** ≥ 3.8
-- **OpenAI API key** with Realtime API access (`gpt-4o-realtime-preview`)
-
----
-
-## Setup
-
-```bash
-# 1. Install Python dependencies
-pip3 install schemdraw matplotlib
-
-# 2. Install Node dependencies
-npm install
-
-# 3. Set your OpenAI API key
-cp .env.example .env
-# Edit .env and add: OPENAI_API_KEY=sk-...
-
-# 4. Run
-npm start
-```
-
-The browser opens automatically at `http://localhost:3000`.
-
----
-
-## Usage
-
-1. Click **Start listening**
-2. Describe your circuit naturally:
-   - *"Voltage divider with 10k and 22k from 5V"*
-   - *"Add a 100nF bypass cap from VCC to ground"*
-   - *"Change R1 to 47k"*
-3. GPT-4o interprets the speech, generates a drawing spec, Schemdraw renders it
-4. Click **Export SVG** to save the schematic
-
----
+- **`circuit_overwrite`**: full new schematic (new circuit or redesign)
+- **`circuit_modify`**: targeted changes (add component, change value, remove branch)
 
 ## Supported components
 
@@ -88,46 +52,26 @@ The browser opens automatically at `http://localhost:3000`.
 | `ground` / `vcc` | Power rails |
 | `wire` / `line` / `dot` | Wiring and junctions |
 
----
+## Fit
 
-## Project structure
+Use it when:
 
-```
-voice2circuit/
-├── src/
-│   ├── cli.js                # Entry point — starts server, opens browser
-│   ├── server.js             # Express + WebSocket orchestrator
-│   ├── realtime-session.js   # GPT-4o Realtime API client
-│   ├── circuit-tools.js      # Tool definitions + system prompt
-│   ├── circuit-schema.js     # Zod validation schemas
-│   ├── circuit-state.js      # Apply circuit_modify operations
-│   ├── schemdraw-sidecar.js  # Python subprocess manager
-│   └── settings-store.js     # API key / config persistence
-├── python/
-│   └── renderer.py           # Schemdraw renderer (stdin JSON → stdout SVG)
-├── public/
-│   ├── index.html            # App shell
-│   └── app.js                # Audio capture, WebSocket, SVG display
-└── .env.example
-```
+- You want to sketch a circuit by describing it aloud.
+- You want an IEEE-style schematic you can export.
 
----
+Look elsewhere when:
 
-## Configuration
+- You need a KiCad netlist, because the renderer does not write one yet.
+- You cannot use an OpenAI API key.
 
-| Variable | Default | Description |
-|---|---|---|
-| `OPENAI_API_KEY` | — | Required. OpenAI API key. |
-| `PORT` | `3000` | HTTP port for the local server. |
+You need Node.js 18 or newer and Python 3.8 or newer, because the server runs on Node and the drawing runs on Python. You need an OpenAI API key with Realtime API access, because the speech and the circuit logic run there. To install, clone the repository, add the two sets of dependencies and your key, then start it: [CONTRIBUTING](.github/CONTRIBUTING.md) lists every command.
 
-Settings can also be stored in `~/.config/voice2circuit/settings.json`.
+## Security and limits
 
----
+One credential: an OpenAI API key with Realtime API access. The local server holds it and sends it in the request header of its connection to OpenAI, so the browser never sees it.
 
-## Extending
+- ❌ sends your audio anywhere except OpenAI. The microphone audio goes through your local server to the OpenAI Realtime API.
+- ❌ updates itself
+- ❌ sends telemetry
 
-**Add a new component type:** Add it to `ELEMENT_MAP` in `python/renderer.py` and `ComponentTypeEnum` in `src/circuit-schema.js`. Update the system prompt in `src/circuit-tools.js`.
-
-**KiCad netlist export:** The Python renderer can be extended to also output a KiCad `.net` file from the drawing spec — the component IDs and connections are already structured for this.
-
-**Different LLM:** Swap `realtime-session.js` to use another Realtime-capable provider. The tool schemas and server orchestration remain unchanged.
+By default the server listens on port 3000. Set `PORT` to change it.
