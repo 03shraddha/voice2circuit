@@ -1,12 +1,12 @@
+<table align="right"><tr><td><img width="400" src="docs/demo.gif" alt="Circuit specs sent to the local renderer appear as schematics"><br><sub>Only the renderer, with circuit specs sent through the<br>test endpoint. Voice input is not shown.</sub></td></tr></table>
+
 # voice2circuit
 
 Speak a circuit description → instant schematic diagram.
 
-![Circuit specs sent to the local renderer appear as schematics](docs/demo.gif)
-
-*Only the renderer, with circuit specs sent through the test endpoint. Voice input is not shown.*
-
 Uses the **GPT-4o Realtime API** for voice understanding and tool calling, and **Schemdraw** (Python) to render IEEE-style schematics as SVG.
+
+<br clear="right">
 
 ```
 "Connect a 10k resistor from VCC to the base of an NPN transistor,
