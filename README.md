@@ -2,6 +2,10 @@
 
 Speak a circuit description → instant schematic diagram.
 
+![Circuit specs sent to the local renderer appear as schematics](docs/demo.gif)
+
+*Only the renderer, with circuit specs sent through the test endpoint. Voice input is not shown.*
+
 Uses the **GPT-4o Realtime API** for voice understanding and tool calling, and **Schemdraw** (Python) to render IEEE-style schematics as SVG.
 
 ```
